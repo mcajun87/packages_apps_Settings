@@ -50,14 +50,15 @@ jobs:
             git merge --abort 2>/dev/null || true
             exit 1
           fi
-          git checkout "refs/remotes/upstream/$BRANCH" -- res/layout/reset_network_confirm.xml
-          if ! git diff --cached --quiet; then
-            git commit --amend --no-edit --quiet
-          fi
           after=$(git rev-parse HEAD)
           if [ "$before" = "$after" ]; then
             echo "already contains upstream/$BRANCH"
             exit 0
+          fi
+          git checkout "refs/remotes/upstream/$BRANCH" -- res/layout/reset_network_confirm.xml
+          if ! git diff --cached --quiet; then
+            git commit --amend --no-edit --quiet
+            after=$(git rev-parse HEAD)
           fi
           if ! git push --quiet origin "HEAD:refs/heads/$BRANCH"; then
             echo "::error::push failed"
